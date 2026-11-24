@@ -19,7 +19,10 @@ list)
 done)
     chosen=$(nl -ba -w1 -s' ' "$todos_file" | fzf)
     [ -n "$chosen" ] || exit
-    # The chosen line starts with the todo number; delete that line.
-    sed -i "${chosen%% *}d" "$todos_file"
+    number=${chosen%% *}
+    task=${chosen#* }
+    # Log before deleting, so the task is not lost if the log write fails.
+    echo "$(date +%F) $task" >>"$todos_dir/completed"
+    sed -i "${number}d" "$todos_file"
     ;;
 esac
