@@ -1,3 +1,10 @@
 #!/bin/sh
-fzf-ps |
-    exec xargs '-d\n' kill --timeout 1000 TERM --timeout 1000 KILL --signal QUIT
+pids=$(fzf-ps)
+[ -n "$pids" ] || exit 0
+
+kill -s QUIT $pids
+sleep 1
+kill -s TERM $pids 2>/dev/null
+sleep 1
+kill -s KILL $pids 2>/dev/null
+exit 0
