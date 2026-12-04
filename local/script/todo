@@ -11,7 +11,7 @@ touch "$todos_file"
 case "${1:-}" in
 add)
     shift
-    echo "$*" >>"$todos_file"
+    printf '%s\n' "$*" >>"$todos_file"
     ;;
 list)
     nl -ba -w1 -s' ' "$todos_file"
@@ -22,7 +22,7 @@ done)
     number=${chosen%% *}
     task=${chosen#* }
     # Log before deleting, so the task is not lost if the log write fails.
-    echo "$(date +%F) $task" >>"$todos_dir/completed"
+    printf '%s %s\n' "$(date +%F)" "$task" >>"$todos_dir/completed" || exit
     sed -i "${number}d" "$todos_file"
     ;;
 esac
