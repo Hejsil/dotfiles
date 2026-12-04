@@ -80,6 +80,7 @@ config/easyeffectsrc
 config/Electron/
 config/EmuDeck/
 config/enchant/
+config/environment.d/secrets.conf
 config/eog/
 config/evolution/
 config/fcitx/
