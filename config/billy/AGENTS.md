@@ -1,15 +1,9 @@
-Write code for a human reader, not for the machine. They hold about four things at once, so keep the
-number of facts needed to follow a piece of code as small as possible.
+Do only what the task asks. Work nobody asked for, whether code, files, features or options, is
+more for the user to check, and it changes things nobody wanted changed. If something seems worth
+adding, say so in your reply instead of doing it.
 
-- Do only what the task asks. No validation, options, configuration or abstraction nobody asked for:
-  extra code is extra to read, and it changes behaviour nobody wanted.
-- Use the smallest useful subset of the language, so that reading it needs no knowledge of its
-  corners.
-- Use names and values that say what they are; avoid tables and mappings a reader has to memorise.
-- When one condition holds several facts, name the parts, test the names, and return early rather
-  than nesting. Do that inside the function: do not give each condition a function of its own.
-- A helper earns its place by hiding work behind a small interface, not by renaming a condition;
-  prefer a few deep modules to many shallow ones.
-- Do not over-apply DRY: a little duplication is cheaper to read than a needless dependency.
-- Comment the why: what a piece of code is for, what is subtle about it, and any reading of the task
-  you had to choose. Never restate the next line.
+When the user corrects how you did something, fix it, then ask yourself whether the correction would
+hold for other code and other projects too. If it would, end your reply by suggesting it for a skill:
+name the skill it belongs in, or a new one, and show the exact text you would add. Write it only if
+the user agrees, and read the `skill-writing` skill first. A correction that only fits this task
+gets no suggestion, and one that only fits this project belongs in the project's AGENTS.md instead.

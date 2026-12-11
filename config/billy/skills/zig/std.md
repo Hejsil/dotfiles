@@ -1,0 +1,44 @@
+# Zig std notes
+
+Checked against Zig 0.17.0. What earlier sessions found to differ from what they remembered, so it
+is not looked up again. Old names that are only deprecated are left to `std.sh deprecated`.
+
+To prune it after switching models, run a task with this file empty: the entries the model then
+suggests adding are the ones it needs, and the rest can go.
+
+- `main` takes the process's setup:
+  `pub fn main(init: std.process.Init) !void`, with `init.io`, `init.gpa`, `init.arena`
+  (`.allocator()`), `init.environ_map` and `init.minimal.args`.
+- Anything that does I/O takes an `io: std.Io` argument. Files and directories are `std.Io.Dir`
+  and `std.Io.File`; what is left of `std.fs` is deprecated.
+  - `std.Io.Dir.cwd()`, `dir.openDir(io, path, .{ .iterate = true })`, `dir.close(io)`,
+    `dir.iterate()` then `try it.next(io)`, `dir.createDirPath(io, path)`,
+    `dir.deleteFile(io, path)`, `dir.deleteTree(io, path)`.
+  - `dir.readFileAlloc(io, path, gpa, .limited(max_bytes))`,
+    `dir.writeFile(io, .{ .sub_path = path, .data = bytes })`.
+  - Atomic write: `var atomic = try dir.createFileAtomic(io, path, .{ .replace = true });`,
+    `defer atomic.deinit(io);`, `var file = atomic.file.writer(io, &buffer);`, write to
+    `file.interface`, then `try file.flush();` and `try atomic.replace(io);`.
+  - Standard output: `var stdout = std.Io.File.stdout().writer(io, &buffer);`, write to
+    `&stdout.interface`, and `flush` at the end.
+- `std.ArrayList(T)` holds no allocator: start it as `.empty` and pass `gpa` to every call that
+  allocates: `append(gpa, x)`, `appendSlice(gpa, xs)`, `print(gpa, fmt, args)`,
+  `toOwnedSlice(gpa)`, `deinit(gpa)`. Hash maps are the same: `std.StringHashMapUnmanaged(V)` and
+  `std.AutoHashMapUnmanaged(K, V)` start as `.empty`, then `put(gpa, k, v)` and `deinit(gpa)`.
+- `std.Io.Writer`:
+  - `writeAll`, `writeByte`, `print`, `splatByteAll(byte, n)`, `flush`.
+  - A writer over a buffer: `var out: std.Io.Writer = .fixed(&buffer);`, read back with
+    `out.buffered()`.
+  - A growing one: `var out: std.Io.Writer.Allocating = .init(gpa);`, write to `&out.writer`, read
+    back with `out.written()`, and `out.deinit()` at the end.
+  - One that drops everything: `std.Io.Writer.Discarding.init("")`.
+- Formatting: `{s}` for strings, `{d}` for numbers, `{t}` for an enum's or an error's name, and `{f}`
+  for a value with a `format` method.
+- `std.mem`: `find`, `findScalar`, `findScalarPos`, `trim`, `trimEnd`, `eql`, `startsWith`,
+  `splitScalar` and `tokenizeScalar`.
+- Enums: `@backingInt(e)` and `@fromBackingInt(int)` replace `@intFromEnum` and `@enumFromInt`.
+  `@fromBackingInt` takes exactly the backing type, so convert a `usize` with `@intCast` first.
+- `@typeInfo(F).@"fn".param_types` lists a function's parameters; there is no `params`.
+- Tests: `std.testing.allocator`, `std.testing.io`, `std.testing.tmpDir(.{})` (with
+  `tmp.cleanup()` at the end and `tmp.dir` for the files), `expectEqualStrings`, `expectEqual`,
+  `expectError`, `checkAllAllocationFailures`.
