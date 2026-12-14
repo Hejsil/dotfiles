@@ -242,6 +242,23 @@ fn describe(item: Item, out: *std.Io.Writer) !void {
 }
 ```
 
+## Count down with saturating subtraction
+
+A counter that can reach zero and be decremented again should count down with `-|=`, so it stops at
+zero without a guard the reader has to check.
+
+Don't:
+
+```zig
+if (steps > 0) steps -= 1;
+```
+
+Do:
+
+```zig
+steps -|= 1;
+```
+
 ## Call methods on their receiver
 
 When a function is a method of the value's type, call it through the value.
