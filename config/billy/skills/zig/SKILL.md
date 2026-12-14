@@ -121,6 +121,41 @@ fn checkConfigTransform(gpa: std.mem.Allocator, text: []const u8, expected: []co
 Compare the whole output against the whole expected value. Use a `\\` multiline literal for any
 output that spans lines. Don't check pieces of it.
 
+## Keep optionals out of stored data
+
+An optional is right for a function argument or result: it makes the caller handle the missing case
+at that one call. A stored field is different. Give the value a state that means "nothing here",
+such as an enum variant or a union tag. A stored optional puts a null check at every use and lets an
+absent value travel through code that expects a value.
+
+Don't:
+
+```zig
+const Event = enum { shop, trade };
+
+const Run = struct {
+    event: ?Event,
+};
+
+fn isChosen(run: *const Run) bool {
+    return run.event != null;
+}
+```
+
+Do:
+
+```zig
+const Event = enum { none, shop, trade };
+
+const Run = struct {
+    event: Event = .none,
+};
+
+fn isChosen(run: *const Run) bool {
+    return run.event != .none;
+}
+```
+
 ## Store indices, not pointers
 
 When you store many values of the same kind, keep them in a few flat lists and refer to them by

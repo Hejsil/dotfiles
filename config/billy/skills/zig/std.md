@@ -6,6 +6,9 @@ is not looked up again. Old names that are only deprecated are left to `std.sh d
 To prune it after switching models, run a task with this file empty: the entries the model then
 suggests adding are the ones it needs, and the rest can go.
 
+- `@cImport` is removed. For a small C library, declare what is used with `extern fn`,
+  `extern struct` and `extern union`; no include path is needed. `b.addTranslateC` exists but is
+  deprecated.
 - `main` takes the process's setup:
   `pub fn main(init: std.process.Init) !void`, with `init.io`, `init.gpa`, `init.arena`
   (`.allocator()`), `init.environ_map` and `init.minimal.args`.
@@ -25,6 +28,11 @@ suggests adding are the ones it needs, and the rest can go.
   allocates: `append(gpa, x)`, `appendSlice(gpa, xs)`, `print(gpa, fmt, args)`,
   `toOwnedSlice(gpa)`, `deinit(gpa)`. Hash maps are the same: `std.StringHashMapUnmanaged(V)` and
   `std.AutoHashMapUnmanaged(K, V)` start as `.empty`, then `put(gpa, k, v)` and `deinit(gpa)`.
+- Random: `var seed_bytes: [8]u8 = undefined; io.random(&seed_bytes);` then
+  `std.Random.DefaultPrng.init(std.mem.readInt(u64, &seed_bytes, .little))`. `prng.random()` gives
+  the `std.Random` interface, whose `uintLessThan(T, n)` picks an index below `n`.
+- Time: `std.Io.Clock.Timestamp.now(io, .awake).raw.nanoseconds` is an `i96`. `std.time.ns_per_s`
+  is still there.
 - `std.Io.Writer`:
   - `writeAll`, `writeByte`, `print`, `splatByteAll(byte, n)`, `flush`.
   - A writer over a buffer: `var out: std.Io.Writer = .fixed(&buffer);`, read back with
@@ -33,9 +41,11 @@ suggests adding are the ones it needs, and the rest can go.
     back with `out.written()`, and `out.deinit()` at the end.
   - One that drops everything: `std.Io.Writer.Discarding.init("")`.
 - Formatting: `{s}` for strings, `{d}` for numbers, `{t}` for an enum's or an error's name, and `{f}`
-  for a value with a `format` method.
+  for a value with a `format` method. `std.fmt.bufPrint` is deprecated: use
+  `std.mem.print(&buffer, fmt, args)`, which returns a slice of the buffer.
 - `std.mem`: `find`, `findScalar`, `findScalarPos`, `trim`, `trimEnd`, `eql`, `startsWith`,
-  `splitScalar` and `tokenizeScalar`.
+  `splitScalar`, `tokenizeScalar` and `tokenizeAny`. Use `tokenizeAny(u8, line, " \r\n")` when
+  the last token may end at a newline; `tokenizeScalar(u8, line, ' ')` leaves the `\n` on it.
 - Enums: `@backingInt(e)` and `@fromBackingInt(int)` replace `@intFromEnum` and `@enumFromInt`.
   `@fromBackingInt` takes exactly the backing type, so convert a `usize` with `@intCast` first.
 - `@typeInfo(F).@"fn".param_types` lists a function's parameters; there is no `params`.
