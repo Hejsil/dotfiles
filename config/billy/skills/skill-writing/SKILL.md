@@ -48,3 +48,9 @@ Do: `pub fn deinit(pool: *Pool) void`
 Spell out every case a rule covers. A list is followed literally, so "empty names" gets read as one
 kind of name and "an empty name wherever a name can appear" does not. Make sure any code in an
 example compiles.
+
+## Do not copy another skill's rules
+
+When a skill needs rules that already belong to another skill, do not repeat them. Name that
+skill and tell the agent to read it and check or follow its rules. A copy drifts when the original
+changes and doubles what the model has to read.

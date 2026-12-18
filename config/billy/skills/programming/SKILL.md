@@ -54,3 +54,4 @@ of the body in an `if`.
 1. Run the project's tests and its formatter, and fix what they report.
 2. Read your whole diff. Take out anything the task did not ask for, or name it in your reply as a
    change you made unasked, so the user can decide whether to keep it.
+3. If you can spawn a sub agent, ask for review as specified in code-review.md.
