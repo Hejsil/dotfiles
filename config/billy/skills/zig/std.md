@@ -52,3 +52,11 @@ suggests adding are the ones it needs, and the rest can go.
 - Tests: `std.testing.allocator`, `std.testing.io`, `std.testing.tmpDir(.{})` (with
   `tmp.cleanup()` at the end and `tmp.dir` for the files), `expectEqualStrings`, `expectEqual`,
   `expectError`, `checkAllAllocationFailures`.
+- On wasm32-freestanding, `std.Io.Dir.cwd()` does not compile because `std.posix.AT` is missing,
+  so a struct field like `dir: std.Io.Dir = std.Io.Dir.cwd()` fails even when files are never
+  used. Give `dir` no default or wrap the default in a comptime check, and skip file I/O on wasm.
+  `std.heap.wasm_allocator` is the allocator there.
+- For a wasm build with JS imports and exported functions, set `exe.entry = .disabled`,
+  `exe.import_symbols = true`, and list the exported names in
+  `exe.root_module.export_symbol_names`. Plain `export fn` is pruned from the wasm exports
+  otherwise. An `extern fn` becomes a host import in module `env` with the same name.
