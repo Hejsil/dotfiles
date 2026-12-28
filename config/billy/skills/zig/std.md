@@ -52,6 +52,10 @@ suggests adding are the ones it needs, and the rest can go.
 - Tests: `std.testing.allocator`, `std.testing.io`, `std.testing.tmpDir(.{})` (with
   `tmp.cleanup()` at the end and `tmp.dir` for the files), `expectEqualStrings`, `expectEqual`,
   `expectError`, `checkAllAllocationFailures`.
+- `std.Io.Group`: `.init`, `async(io, f, args)` (returns void) and `concurrent(...)`
+  (`ConcurrentError!void`). `f`'s return type must coerce to `Cancelable!void`, and the task is not
+  guaranteed to have run until `await(io)` or `cancel(io)` is called. `std.testing.io` is an
+  `Io.Threaded`, so group tasks run on threads.
 - On wasm32-freestanding, `std.Io.Dir.cwd()` does not compile because `std.posix.AT` is missing,
   so a struct field like `dir: std.Io.Dir = std.Io.Dir.cwd()` fails even when files are never
   used. Give `dir` no default or wrap the default in a comptime check, and skip file I/O on wasm.
