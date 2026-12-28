@@ -5,7 +5,5 @@ description: How to review a change's readability and project conventions. Read 
 
 # Reviewing readability and conventions
 
-Read the programming skill, the language's skill when one applies, the skill-writing skill when a
-SKILL.md changed, and the project's AGENTS.md. Test that the change follows every rule in them.
-Also check that the diff contains only changes the task asked for and that the tests and docs match
-the code.
+Read the review skill and follow its rules. Also check that the diff contains only changes the
+task asked for and that the tests and docs match the code.
