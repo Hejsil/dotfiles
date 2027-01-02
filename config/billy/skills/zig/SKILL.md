@@ -112,6 +112,43 @@ fn checkConfigTransform(gpa: std.mem.Allocator, text: []const u8, expected: []co
 Compare the whole output against the whole expected value. Use a `\\` multiline literal for any
 output that spans lines. Don't check pieces of it.
 
+## Name std in full
+
+Write `std.testing`, `std.mem`, `std.Io.Writer` and the rest in full. Do not alias the std
+namespace or a part of it with a `const`.
+
+Don't: `const testing = std.testing;`
+
+Do: `try std.testing.expectEqualStrings(expected, actual);`
+
+## Scope a union's tags to its union
+
+Give the union's tag enum as `Tag` inside the union, and write the union as `union(Tag)`.
+
+Don't:
+
+```zig
+const EventTag = enum { start, stop };
+
+const Event = union(EventTag) {
+    start: usize,
+    stop: usize,
+};
+```
+
+Do:
+
+```zig
+const Event = union(Tag) {
+    start: usize,
+    stop: usize,
+
+    pub const Tag = enum { start, stop };
+};
+```
+
+Then write `Event.Tag` at the use.
+
 ## Keep optionals out of stored data
 
 Use an optional for a function argument or result. Give a stored field a state that means "nothing
