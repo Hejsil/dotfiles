@@ -3,7 +3,7 @@
 Do not finish a coding task before sub agents have reviewed it. Spawn one sub agent per review
 below, with a title naming the review. Keep each sub agent prompt short: ask it to read the review
 skill, review the change without editing files, and state the original task. Do not copy the review
-checks into the prompt; each skill holds them.
+checks into the prompt.
 
 - Requirements and behaviour: `review-requirements`
 - Tests and edge cases: `review-tests`

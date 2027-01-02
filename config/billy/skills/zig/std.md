@@ -1,10 +1,8 @@
 # Zig std notes
 
-Checked against Zig 0.17.0. What earlier sessions found to differ from what they remembered, so it
-is not looked up again. Old names that are only deprecated are left to `std.sh deprecated`.
+Checked against Zig 0.17.0. Old names that are only deprecated are left to `std.sh deprecated`.
 
-To prune it after switching models, run a task with this file empty: the entries the model then
-suggests adding are the ones it needs, and the rest can go.
+After switching models, run a task with this file empty; keep the entries the model suggests.
 
 - `@cImport` is removed. For a small C library, declare what is used with `extern fn`,
   `extern struct` and `extern union`; no include path is needed. `b.addTranslateC` exists but is
@@ -47,8 +45,13 @@ suggests adding are the ones it needs, and the rest can go.
   `splitScalar`, `tokenizeScalar` and `tokenizeAny`. Use `tokenizeAny(u8, line, " \r\n")` when
   the last token may end at a newline; `tokenizeScalar(u8, line, ' ')` leaves the `\n` on it.
 - Enums: `@backingInt(e)` and `@fromBackingInt(int)` replace `@intFromEnum` and `@enumFromInt`.
-  `@fromBackingInt` takes exactly the backing type, so convert a `usize` with `@intCast` first.
+  `@fromBackingInt` takes exactly the backing type; convert a `usize` with `@intCast` first.
 - `@typeInfo(F).@"fn".param_types` lists a function's parameters; there is no `params`.
+- Wall-clock time: `std.Io.Clock.real.now(io)` is a `Timestamp`, which has no calendar fields, only
+  `toSeconds`, `toMilliseconds` and friends. Turn seconds into a date with
+  `std.time.epoch.EpochSeconds{ .secs = s }.getEpochDay()`, then `calculateYearDay()` for `.year`
+  and `calculateMonthDay()` for `.month` and `.day_index` (0-based). The result is UTC; there is no
+  timezone data in the std.
 - Tests: `std.testing.allocator`, `std.testing.io`, `std.testing.tmpDir(.{})` (with
   `tmp.cleanup()` at the end and `tmp.dir` for the files), `expectEqualStrings`, `expectEqual`,
   `expectError`, `checkAllAllocationFailures`.

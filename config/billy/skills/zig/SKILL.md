@@ -5,24 +5,19 @@ description: How to write Zig code. Read it before you write, change or review a
 
 # Writing Zig
 
-Zig's std changes from one version to the next, so what you remember of it may be out of date.
-`std.md` in this skill's folder holds what earlier sessions found to differ. Read it, then write the
-code and compile it, and look up only what the compiler rejects. `std.sh find <name>` shows where a
-name is declared in the installed std, with its doc comment and signature.
+Read `std.md` in this skill's folder, then write the code and compile it. Look up only what the
+compiler rejects. `std.sh find <name>` shows where a name is declared in the installed std, with its
+doc comment and signature.
 
 Before you finish:
 
-1. If the project has a `build.zig`, run `zig build` and its test step rather than `zig test` on one
-   file. The build is what the project is checked with, and it can hold more than the tests, such
-   as a format check or a linter.
-2. Run `zig fmt` on every file you change. It also rewrites deprecated syntax into its current form.
-3. Run `std.sh deprecated` on them: deprecated names still compile, so the compiler does not catch
-   them.
-4. Look back over the session for anything about the std you had to find out: each name you looked
-   up, with `std.sh`, in the std source or another way, and each compile error from a std name you
-   got wrong. End your reply by suggesting an entry in `std.md` for each that says what to use and
-   what not to, so the next session does not look it up again. Also suggest changing any entry
-   that turned out wrong for the installed `zig version`. Write none of it until the user agrees.
+1. If the project has a `build.zig`, run `zig build` and its test step instead of `zig test` on one
+   file.
+2. Run `zig fmt` on every file you change.
+3. Run `std.sh deprecated` on them.
+4. End your reply by suggesting an entry in `std.md` for each std name you had to look up and each
+   compile error from a std name you got wrong: what to use and what not to. Also suggest changing
+   any entry that is wrong for the installed `zig version`. Write none of it until the user agrees.
    With nothing to suggest, say nothing about `std.md`.
 
 ## Tests
@@ -30,15 +25,13 @@ Before you finish:
 Write one helper per kind of test. It takes the input and the expected output, sets everything up,
 runs the code and checks that the result matches.
 
-Run code that allocates under `std.testing.checkAllAllocationFailures`. It runs the code once, then
-again with each allocation made to fail in turn, and reports any memory that is leaked on the way
-out. This tests every `errdefer` without anyone having to write a test for it.
+Run code that allocates under `std.testing.checkAllAllocationFailures`.
 
 - The function it runs takes the allocator as its first parameter. The rest of the arguments are
   passed as a tuple.
 - A failed allocation must come out as `error.OutOfMemory`. Write the output to a fixed buffer
   (`std.Io.Writer.fixed`) or an `std.ArrayList(u8)` taking the allocator under test, not to a
-  `std.Io.Writer.Allocating`: that one turns a failed allocation into `error.WriteFailed`.
+  `std.Io.Writer.Allocating`.
 
 ```zig
 fn expectWords(text: []const u8, expected: []const u8) !void {
@@ -68,9 +61,8 @@ test "words are split on spaces" {
 }
 ```
 
-An error the input should give is tested under `checkAllAllocationFailures` too. The check passes
-`error.OutOfMemory` on so the failures it injects are seen, compares any other error with the one
-expected, and fails when the code succeeds:
+Test an expected error under `checkAllAllocationFailures` too: pass `error.OutOfMemory` on, compare
+any other error with the expected one, and fail when the code succeeds:
 
 ```zig
 fn expectParseError(text: []const u8, expected: anyerror) !void {
@@ -87,10 +79,9 @@ fn checkParseError(gpa: std.mem.Allocator, text: []const u8, expected: anyerror)
 }
 ```
 
-When code both reads and writes a format, what it writes must read back as the same data. Check
-both in the test helper, and pick cases at the corners of the format: an empty name wherever a name
-can appear (a section header as well as a key), an empty value, a repeated name, text before the
-first header.
+When code both reads and writes a format, check in the test helper that what it writes reads back
+as the same data. Pick cases at the corners of the format: an empty name wherever a name can appear
+(a section header as well as a key), an empty value, a repeated name, text before the first header.
 
 ```zig
 fn expectConfigTransform(text: []const u8, expected: []const u8) !void {
@@ -123,10 +114,8 @@ output that spans lines. Don't check pieces of it.
 
 ## Keep optionals out of stored data
 
-An optional is right for a function argument or result: it makes the caller handle the missing case
-at that one call. A stored field is different. Give the value a state that means "nothing here",
-such as an enum variant or a union tag. A stored optional puts a null check at every use and lets an
-absent value travel through code that expects a value.
+Use an optional for a function argument or result. Give a stored field a state that means "nothing
+here", such as an enum variant or a union tag.
 
 Don't:
 
@@ -159,9 +148,7 @@ fn isChosen(run: *const Run) bool {
 ## Store indices, not pointers
 
 When you store many values of the same kind, keep them in a few flat lists and refer to them by
-index. An index is smaller than a pointer or a slice. A list can grow without invalidating anything
-that refers into it. And everything is freed by freeing a handful of lists, instead of walking a
-tree of separate allocations.
+index.
 
 Don't:
 
@@ -215,16 +202,13 @@ const ChildrenSlice = struct {
 };
 ```
 
-Make indices and lengths `u32`, not `usize`. Half the size is most of what an index saves over a
-pointer, and four billion is more than any one list holds. Convert with `@intCast` where a value is
-stored, and use it as it is where it is read.
+Make indices and lengths `u32`, not `usize`. Convert with `@intCast` where a value is stored, and
+use it as it is where it is read.
 
 ## Write into the caller's memory
 
 A function that produces text or a list takes somewhere to put it: a `*std.Io.Writer`, or a
-`*std.ArrayList(T)` plus the allocator. It does not return a newly allocated string or slice. The
-caller can then write into memory it already has, such as a buffer it reuses, a file's writer or a
-fixed stack buffer, instead of allocating and copying.
+`*std.ArrayList(T)` plus the allocator. It does not return a newly allocated string or slice.
 
 Don't:
 
@@ -244,8 +228,7 @@ fn describe(item: Item, out: *std.Io.Writer) !void {
 
 ## Count down with saturating subtraction
 
-A counter that can reach zero and be decremented again should count down with `-|=`, so it stops at
-zero without a guard the reader has to check.
+Use `-|=` for a counter that can reach zero and be decremented again.
 
 Don't:
 
@@ -270,7 +253,7 @@ Do: `t.method()`
 ## Name the receiver, not `self`
 
 Give a method's first parameter a real name: the type's name in lowercase, or a short word for what
-the value is. `self` says nothing about the value, and the name ends up in every line that uses it.
+the value is.
 
 Don't:
 
@@ -293,7 +276,6 @@ pub fn deinit(pool: *Pool, gpa: std.mem.Allocator) void {
 - Use `writeAll` when there is nothing to format, and `print` only when there is.
   Don't: `try out.print("done\n", .{});`
   Do: `try out.writeAll("done\n");`
-- Don't `flush` in a `defer`. A `defer` can't return an error, so a flush that fails there is lost
-  silently. Flush where the work ends, with `try`, so its failure reaches the caller.
+- Don't `flush` in a `defer`. Flush where the work ends, with `try`.
   Don't: `defer out.flush() catch {};`
   Do: `try out.flush();` as the last step of the work.
