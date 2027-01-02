@@ -10,6 +10,7 @@ checks into the prompt.
 - Integration and regressions: `review-integration`
 - Failure handling and safety: `review-safety`
 - Readability and conventions: `review-conventions`
+- Simplicity: `review-simplicity`
 
 For example: `Read the review-tests skill and review the change. Do not edit files. Task: add a
 TTL parameter to Cache.set.`
