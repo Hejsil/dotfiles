@@ -14,5 +14,7 @@ checks into the prompt.
 For example: `Read the review-tests skill and review the change. Do not edit files. Task: add a
 TTL parameter to Cache.set.`
 
-Call the sub agents together in one message so they run at once. After the reviews, address every
-real finding, rerun the tests and formatter, and report what remains.
+Reuse a review session when that kind of review already ran in this session.
+
+Call the sub agents together in one message. After the reviews, address every real finding, rerun
+the tests and formatter, and report what remains.
